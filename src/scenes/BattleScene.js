@@ -38,6 +38,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   preload() {
+    if (import.meta.env.VITE_GAIDEN_ONLY === "true") return;
     queueChapterAssets(this, this.getCurrentLevel());
   }
 

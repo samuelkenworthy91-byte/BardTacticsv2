@@ -413,14 +413,21 @@ export const BIOMES = {
   },
 };
 
+const gaidenAssetPaths = typeof __GAIDEN_ASSET_PATHS__ !== "undefined" && __GAIDEN_ASSET_PATHS__
+  ? new Set(__GAIDEN_ASSET_PATHS__)
+  : null;
+const gaidenSceneKeys = new Set(["prologueScene", "vanInteriorScene", "byronFarmScene", "chapter3TipenWhippetMainRoadScene"]);
+
 export function queueImage(scene, key, path) {
   if (!scene || !key || !path) return;
+  if (gaidenAssetPaths && (!gaidenAssetPaths.has(path) || (path.startsWith("/scenes/") && !gaidenSceneKeys.has(key)))) return;
   if (scene.textures.exists(key)) return;
   scene.load.image(key, path);
 }
 
 export function queueAudio(scene, key, path) {
   if (!scene || !key || !path) return;
+  if (gaidenAssetPaths && !gaidenAssetPaths.has(path)) return;
   if (scene.cache?.audio?.exists(key)) return;
   scene.load.audio(key, [path]);
 }
