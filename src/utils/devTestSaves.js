@@ -7,7 +7,7 @@ import {
   CHAPTER_THREE_UNITS,
   createMiloUnit,
 } from "../chapters/chapter3.js";
-import { createChapterThreeGaidenMarnie } from "../chapters/chapter3Gaiden.js";
+import { createChapterThreeGaidenHarold, createChapterThreeGaidenMarnie } from "../chapters/chapter3Gaiden.js";
 import { buildChapterFourSaveData, buildChapterThreeGaidenSaveData } from "../chapters/progression.js";
 
 const LEVEL_SIX_STATS = {
@@ -187,6 +187,7 @@ export function buildChapterThreeGaidenTestSaveData() {
 }
 
 export function buildChapterFourTestSaveData() {
+  const harold = createChapterThreeGaidenHarold();
   const milo = {
     ...createMiloUnit(),
     permanentRecruit: true,
@@ -212,6 +213,7 @@ export function buildChapterFourTestSaveData() {
     findUnit("ash"),
     milo,
     marnie,
+    harold,
   ].filter(Boolean);
 
   const units = givePriorItems(rosterSources.map((unit, index) => normalizePlayerUnit(unit, index, unit.id, LEVEL_EIGHT_STATS, index % 3 === 0 ? 8 : 7)));

@@ -9,6 +9,8 @@ import {
 } from "../config/constants.js";
 import { queueImage } from "../data/assets.js";
 import { createBannerPanel, fitImageToBounds } from "../ui/banner.js";
+import { buildChapterThreeGaidenTestSaveData } from "../utils/devTestSaves.js";
+
 export class TitleScene extends Phaser.Scene {
   constructor() {
     super("TitleScene");
@@ -45,7 +47,17 @@ export class TitleScene extends Phaser.Scene {
     }).setOrigin(0.5);
     promptPanel.container.add(promptText);
     this.tweens.add({ targets: promptPanel.container, alpha: 0.45, duration: 800, yoyo: true, repeat: -1 });
-    this.input.once("pointerdown", () => this.scene.start("MainMenuScene"));
+    this.input.once("pointerdown", () => {
+      if (import.meta.env.VITE_GAIDEN_ONLY === "true") {
+        this.scene.start("LoadingScene", {
+          loadFromSave: true,
+          saveData: buildChapterThreeGaidenTestSaveData(),
+          playChapterThreeGaidenOpening: true,
+        });
+      } else {
+        this.scene.start("MainMenuScene");
+      }
+    });
   }
 }
 

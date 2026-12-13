@@ -86,6 +86,8 @@ import {
   isChapterTwoOrLater,
   isChapterTwo,
 } from "../../chapters/progression.js";
+import { CHAPTER_FOUR_COMMANDERS } from "../../chapters/chapter4.js";
+
 export const enemyAiMethods = {
   checkEndOfPlayerPhase() {
     if (this.hasPendingLevelUps()) {
@@ -153,6 +155,7 @@ export const enemyAiMethods = {
           enemy.immobilizedTurns -= 1;
           if (enemy.immobilizedTurns <= 0) enemy.trapped = false;
         }
+        if (isChapterThreeGaiden(this.currentChapterNumber)) enemy.acted = false;
         enemy.counterStance = false;
         enemy.counterUsed = false;
         this.applyTurnStartTerrainEffects(enemy);
@@ -239,6 +242,7 @@ export const enemyAiMethods = {
         return;
       }
       if (this.tryHandleChapterThreeGaidenThiefEscape?.(actingEnemy)) return;
+      if (this.tryHandleChapterThreeGaidenThiefChestSteal?.(actingEnemy)) return;
 
       if (plan.action) this.time.delayedCall(ENEMY_ACTION_PAUSE, () => this.executeEnemyAction(actingEnemy, plan.action));
       else {
@@ -262,10 +266,14 @@ export const enemyAiMethods = {
       return;
     }
     if (action.type === "skill") {
-      this.useSkill(enemy.id, action.skill.id, { endTurn: false, targetId: action.target?.id, onComplete: () => {
+      const advanceEnemy = () => {
         this.enemyIndex += 1;
         this.time.delayedCall(ENEMY_ACTION_PAUSE, () => this.runNextEnemy());
-      } });
+      };
+      const started = this.useSkill(enemy.id, action.skill.id, {
+        endTurn: false, targetId: action.target?.id, onComplete: advanceEnemy,
+      });
+      if (!started) advanceEnemy();
       return;
     }
     if (action.type === "attack" && action.target) {
@@ -344,7 +352,11 @@ export const enemyAiMethods = {
         "#f97316"
       );
       if (unit.hp <= 0) {
-        this.playUnitDeath?.(unit, () => this.removeUnitSpriteAndData?.(unit.id));
+        if (isChapterFour(this.currentChapterNumber) && unit.team === "player") {
+          return unit;
+        } else {
+          this.playUnitDeath?.(unit, () => this.removeUnitSpriteAndData?.(unit.id));
+        }
       }
       return;
     }
@@ -511,6 +523,15 @@ export const enemyAiMethods = {
     if (this.isChapterThreeGaidenEscapingThief?.(enemy)) {
       const move = allowMove ? this.chooseChapterThreeGaidenThiefEscapeMove(enemy) : { x: enemy.x, y: enemy.y };
       return move ? { move, action: null, score: 1000000 } : null;
+    }
+    const warehouseChest = allowMove && this.isChapterThreeGaidenThief(enemy)
+      ? this.getNearestUnopenedChapterThreeGaidenChest(enemy)
+      : null;
+    if (warehouseChest) {
+      const chase = this.chooseEnemyMoveToward(enemy, warehouseChest);
+      if (chase && (chase.x !== enemy.x || chase.y !== enemy.y)) {
+        return { move: chase, action: null, score: 1000000 };
+      }
     }
     const moveOptions = allowMove ? [{ x: enemy.x, y: enemy.y }, ...this.reachableTiles(enemy)] : [{ x: enemy.x, y: enemy.y }];
     const priorityTarget = this.getChapterThreeGaidenEnemyPriorityTarget(enemy);
@@ -931,9 +952,19 @@ export const enemyAiMethods = {
 
   checkChapterThreeGaidenVictory() {
     if (!isChapterThreeGaiden(this.currentChapterNumber) || this.postBattleStarted) return false;
+    if (this.chapterThreeGaidenRoundTwoReinforcementsSpawned
+      && !this.units.some((unit) => unit.hp > 0 && (
+        this.isChapterThreeGaidenThief(unit) || (unit.team === "player" && unit.skills?.some((skill) => skill.id === "steal"))
+      ))) {
+      CHAPTER_THREE_GAIDEN_CHESTS.forEach((chest) => {
+        if (this.getChapterThreeGaidenChestItemState(chest.itemId) === "in chest") {
+          this.lostChapterThreeGaidenChestItems.add(chest.itemId);
+        }
+      });
+    }
     if (!this.areAllChapterThreeGaidenSuppliesResolved()) return false;
     const allChestItemsLost = this.areAllChapterThreeGaidenChestItemsLost();
-    this.helpText.setText(allChestItemsLost ? "All six chest items were lost through the gates." : "All supplies are secured.");
+    this.helpText.setText(allChestItemsLost ? "All six chest items were lost or left behind." : "All supplies are secured.");
     this.phaseText.setText("Victory");
     this.phaseText.setColor("#86efac");
     this.busy = true;
@@ -944,7 +975,7 @@ export const enemyAiMethods = {
   checkChapterFourVictory() {
     if (!isChapterFour(this.currentChapterNumber) || this.postBattleStarted) return false;
     const commandersRemaining = this.units.some((unit) => (
-      (unit.id === "bertram" || unit.id === "elspeth") &&
+      CHAPTER_FOUR_COMMANDERS.includes(unit.id) &&
       unit.team === "enemy" &&
       unit.hp > 0
     ));
@@ -1149,6 +1180,7 @@ export const enemyAiMethods = {
       this.chapterThreeTurns = (this.chapterThreeTurns || 0) + 1;
     }
     this.tickThornTurns?.();
+    const fireDeaths = [];
     for (const unit of this.units) {
       if (this.isControllablePlayerUnit?.(unit)) {
         unit.acted = false;
@@ -1163,7 +1195,8 @@ export const enemyAiMethods = {
         unit.counterStance = false;
         unit.counterUsed = false;
         delete unit.pendingMoveOrigin;
-        this.applyTurnStartTerrainEffects(unit);
+        const fireDeath = this.applyTurnStartTerrainEffects(unit);
+        if (fireDeath) fireDeaths.push(fireDeath);
         unit.opportunityThreatIdsAtTurnStart = this.getAdjacentEnemies(unit).map((enemy) => enemy.id);
         this.refreshUnitSprite(unit);
         this.setUnitSpriteFrame(unit, "idle", unit.facing || "down");
@@ -1178,6 +1211,19 @@ export const enemyAiMethods = {
         : isChapterTwo(this.currentChapterNumber)
           ? "Player Phase. Capture all four forts. Fences block movement."
           : "Player Phase. Reach the glowing gate tile and choose Escape.");
+    if (fireDeaths.length) {
+      this.busy = true;
+      const resolveFireDeaths = (index) => {
+        const unit = fireDeaths[index];
+        if (unit) this.handleAllyUnitDeath(unit, () => resolveFireDeaths(index + 1));
+        else {
+          this.busy = false;
+          this.checkEndOfPlayerPhase();
+        }
+      };
+      resolveFireDeaths(0);
+      return;
+    }
     if (isChapterThree(this.currentChapterNumber) && (this.chapterThreeTurns || 0) > 5 && this.isAmbroseStillEnemy()) {
       this.showChapterTwoSetupDialogue({
         speaker: "Townsperson",

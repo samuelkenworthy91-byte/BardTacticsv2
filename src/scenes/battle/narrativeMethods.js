@@ -102,6 +102,22 @@ import {
   isChapterTwo,
 } from "../../chapters/progression.js";
 export const narrativeMethods = {
+  createDialogueListenButton(x, y, getText) {
+    return createBannerButton(this, x, y, 105, 34, "Listen", () => {
+      const line = getText();
+      if (!line || !globalThis.speechSynthesis || !globalThis.SpeechSynthesisUtterance) return;
+      const speech = new SpeechSynthesisUtterance(line);
+      speech.lang = "en-GB";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(speech);
+    }, "15px").container;
+  },
+
+  canReadDialogueAloud() {
+    return (isChapterFour(this.currentChapterNumber) || isChapterThreeGaiden(this.currentChapterNumber))
+      && !!globalThis.speechSynthesis && !!globalThis.SpeechSynthesisUtterance;
+  },
+
   createPostBattleUI() {
     this.postBattleContainer = this.add.container(0, 0).setVisible(false).setDepth(9997);
     this.postBattleDim = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.18);
@@ -128,6 +144,8 @@ export const narrativeMethods = {
     this.postBattleNextButton.setStrokeStyle(2, 0x93c5fd);
     this.postBattleNextButton.setInteractive({ useHandCursor: true });
     this.postBattleNextButton.on("pointerdown", () => this.advancePostBattle());
+    this.postBattleListen = this.createDialogueListenButton(690, 460, () => this.postBattleText.text);
+    this.postBattleListen.setVisible(this.canReadDialogueAloud());
     this.postBattleNextLabel = this.add.text(785, 449, "Next", { fontSize: "16px", fontStyle: "bold", color: "#f7ecd3" });
     this.savePromptContainer = this.add.container(GAME_WIDTH / 2, GAME_HEIGHT / 2).setVisible(false);
     const saveBg = this.add.rectangle(0, 0, 430, 230, 0x020617, 0.96);
@@ -144,6 +162,12 @@ export const narrativeMethods = {
     continueButton.setInteractive({ useHandCursor: true });
     continueButton.on("pointerdown", () => this.finishCurrentChapter());
     const continueButtonText = this.add.text(92, 48, "Continue", { fontSize: "18px", fontStyle: "bold", color: "#f7ecd3" }).setOrigin(0.5);
+    if (import.meta.env.VITE_GAIDEN_ONLY === "true") {
+      saveButton.setVisible(false).disableInteractive();
+      saveButtonText.setVisible(false);
+      continueButton.setX(0);
+      continueButtonText.setX(0).setText("Play Again");
+    }
     this.savePromptStatus = this.add.text(0, 92, "", { fontSize: "14px", color: "#86efac" }).setOrigin(0.5);
     this.savePromptContainer.add([saveBg, this.savePromptTitle, this.savePromptText, saveButton, saveButtonText, continueButton, continueButtonText, this.savePromptStatus]);
     this.postBattleContainer.add([
@@ -163,6 +187,7 @@ export const narrativeMethods = {
       this.postBattleText,
       this.postBattleNextButton,
       this.postBattleNextLabel,
+      this.postBattleListen,
       this.savePromptContainer,
     ]);
     this.uiLayer.add(this.postBattleContainer);
@@ -487,7 +512,7 @@ export const narrativeMethods = {
   },
 
   getPostBattleScene() {
-    if (isChapterFour(this.currentChapterNumber)) return CHAPTER_FOUR_POST_BATTLE_SCENE;
+    if (isChapterFour(this.currentChapterNumber)) return CHAPTER_FOUR_POST_BATTLE_SCENE.filter((line) => !line.requiresRecruitedUnit || this.isUnitRecruitedAndAlive(line.requiresRecruitedUnit));
     if (isChapterThreeGaiden(this.currentChapterNumber)) {
       this.pendingChapterThreeDestination = "chapter4";
       return CHAPTER_THREE_GAIDEN_POST_BATTLE_SCENE;
@@ -516,7 +541,8 @@ export const narrativeMethods = {
     }
     this.time.delayedCall(autoAdvanceDelay, () => {
       if (this.phase !== "postbattle") return;
-      this.postBattleStep += 1;
+      if (this.canReadDialogueAloud()) speechSynthesis.cancel();
+    this.postBattleStep += 1;
       this.updatePostBattleUI();
     });
   },
@@ -531,6 +557,7 @@ export const narrativeMethods = {
     this.savePromptContainer.setVisible(false);
     this.postBattleNextButton.setVisible(line.type !== "savePrompt");
     this.postBattleNextLabel.setVisible(line.type !== "savePrompt");
+    this.postBattleListen.setVisible(this.canReadDialogueAloud() && !!line.text && line.type !== "savePrompt");
     this.postBattleFullSceneImage.setVisible(false);
     this.postBattleMainPanel.setVisible(true);
     this.postBattleSceneFrame.setVisible(false);
@@ -634,7 +661,7 @@ export const narrativeMethods = {
     this.postBattleNextButton.setVisible(false);
     this.postBattleNextLabel.setVisible(false);
     this.savePromptTitle.setText(line?.title || "Chapter 1 Complete");
-    this.savePromptText.setText(line?.text || "Save game?");
+    this.savePromptText.setText(import.meta.env.VITE_GAIDEN_ONLY === "true" ? "Play the warehouse chapter again?" : line?.text || "Save game?");
     this.savePromptStatus.setText("");
     this.savePromptContainer.setVisible(true);
   },
@@ -749,6 +776,11 @@ export const narrativeMethods = {
   },
 
   finishCurrentChapter() {
+    if (import.meta.env.VITE_GAIDEN_ONLY === "true" && isChapterThreeGaiden(this.currentChapterNumber)) {
+      this.scene.start("TitleScene");
+      return;
+    }
+
     if (isChapterFour(this.currentChapterNumber)) {
       if (this.saveSlotContainer) {
         this.saveSlotContainer.destroy();
@@ -1335,6 +1367,8 @@ export const narrativeMethods = {
     this.openingTextBox.setStrokeStyle(2, 0xb6925f);
     this.dialogueSpeaker = this.add.text(78, 334, "", { fontSize: "24px", fontStyle: "bold", color: "#f7ecd3" });
     this.dialogueText = this.add.text(78, 368, "", { fontSize: "18px", color: "#eadff7", wordWrap: { width: 790 }, lineSpacing: 6 });
+    this.openingListen = this.createDialogueListenButton(560, 468, () => this.dialogueText.text);
+    this.openingListen.setVisible(this.canReadDialogueAloud());
     this.openingBackButton = this.add.rectangle(700, 468, 118, 36, 0x1a0d2a);
     this.openingBackButton.setStrokeStyle(2, 0xb6925f);
     this.openingBackButton.setInteractive({ useHandCursor: true });
@@ -1363,6 +1397,7 @@ export const narrativeMethods = {
       this.openingTextBox,
       this.dialogueSpeaker,
       this.dialogueText,
+      this.openingListen,
       this.openingBackButton,
       backText,
       this.openingNextButton,
@@ -1506,6 +1541,7 @@ export const narrativeMethods = {
   },
 
   goOpeningBack() {
+    if (this.canReadDialogueAloud()) speechSynthesis.cancel();
     const openingSequence = this.activeOpeningSequence || CHAPTER_ONE_OPENING;
     if (this.openingStep === 0 && this.openingLine === 0) return;
     if (openingSequence[this.openingStep].type === "scene" && this.openingLine > 0) {
@@ -1519,6 +1555,7 @@ export const narrativeMethods = {
   },
 
   advanceOpening() {
+    if (this.canReadDialogueAloud()) speechSynthesis.cancel();
     const openingSequence = this.activeOpeningSequence || CHAPTER_ONE_OPENING;
     const step = openingSequence[this.openingStep];
     if (step.type === "title") {
@@ -1542,6 +1579,7 @@ export const narrativeMethods = {
   },
 
   skipOpening() {
+    if (this.canReadDialogueAloud()) speechSynthesis.cancel();
     this.finishOpening();
   },
 
@@ -1589,7 +1627,10 @@ export const narrativeMethods = {
     this.phase = "intro";
     this.busy = false;
     this.setObjectiveDisplayVisible(false);
-    this.activeOpeningSequence = CHAPTER_FOUR_OPENING;
+    this.activeOpeningSequence = CHAPTER_FOUR_OPENING.map((step) => step.lines ? {
+      ...step,
+      lines: step.lines.filter((line) => !line.requiresRecruitedUnit || this.isUnitRecruitedAndAlive(line.requiresRecruitedUnit)),
+    } : step);
     this.openingStep = 0;
     this.openingLine = 0;
     this.openingContainer.setVisible(true);

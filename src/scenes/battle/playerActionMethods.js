@@ -1959,7 +1959,7 @@ export const playerActionMethods = {
       : `${unit.name} opened a chest and found ${item.name}.`;
     this.clearSelection(message);
     if (messageIsEnemySteal) this.showCenteredPopup?.(message);
-    if (this.checkChapterThreeBonusVictory?.()) return;
+
     if (messageIsEnemySteal) return;
     this.checkEndOfPlayerPhase();
   },

@@ -197,7 +197,7 @@ export const chapterSetupMethods = {
       if (edwin) byId.set("edwin", this.cloneDeployableUnit({ ...edwin, team: "player" }));
     }
 
-    const order = ["edwin", "leon", "izzy", "heath", "grimmy", "kane", "shade", "shade_leader", "ambrose", "ash", "milo", "marnie"];
+    const order = ["edwin", "leon", "izzy", "heath", "grimmy", "kane", "shade", "shade_leader", "ambrose", "ash", "milo", "marnie", "harold"];
     return [...byId.values()].sort((a, b) => {
       const aIndex = order.indexOf(a.id);
       const bIndex = order.indexOf(b.id);
@@ -466,11 +466,15 @@ export const chapterSetupMethods = {
       bodyText,
       continueButton.container,
     ]);
+    if (this.canReadDialogueAloud()) {
+      container.add(this.createDialogueListenButton(GAME_WIDTH - 310, GAME_HEIGHT - 58, () => text));
+    }
     this.chapterSetupDialogueContainer = container;
     this.uiLayer.add(container);
   },
 
   closeChapterTwoSetupDialogue() {
+    if (this.canReadDialogueAloud()) speechSynthesis.cancel();
     if (!this.chapterSetupDialogueContainer) return;
     this.chapterSetupDialogueContainer.destroy(true);
     this.chapterSetupDialogueContainer = null;

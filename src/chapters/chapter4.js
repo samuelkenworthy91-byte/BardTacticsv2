@@ -1,4 +1,6 @@
 export const CHAPTER_FOUR_NUMBER = 4;
+export const CHAPTER_FOUR_OBJECTIVE = "Defeat Bertram and Elspeth. Burning ground deals 2 HP at the start of a turn.";
+export const CHAPTER_FOUR_COMMANDERS = ["bertram", "elspeth"];
 export const CHAPTER_FOUR_TITLE = { chapter: "Chapter 4", subtitle: "Home Gone" };
 export const CHAPTER_FOUR_PLAYER_SPAWNS = [
   { x: 2, y: 7, facing: "up" },
@@ -24,11 +26,11 @@ export const CHAPTER_FOUR_OPENING = [
     background: "chapter4VanArrivalScene",
     lines: [
       { speaker: "Leon", portrait: "leonPortrait", text: "If Edwin says 'nearly there' again, I am walking into a hedge on principle." },
-      { speaker: "Heath", portrait: "heathPortrait", text: "He did say nearly, not emotionally prepared." },
-      { speaker: "Kane", portrait: "kanePortrait", text: "That is because no one has ever been emotionally prepared for Edwin's driving." },
+      { requiresRecruitedUnit: "heath", speaker: "Heath", portrait: "heathPortrait", text: "He did say nearly, not emotionally prepared." },
+      { requiresRecruitedUnit: "kane", speaker: "Kane", portrait: "kanePortrait", text: "That is because no one has ever been emotionally prepared for Edwin's driving." },
       { speaker: "Edwin", portrait: "edwinPortrait", text: "I can hear you." },
-      { speaker: "Izzy", portrait: "izzyPortrait", text: "Good. Brake earlier." },
-      { speaker: "Grimmy", portrait: "grimmyPortrait", text: "Does anyone smell smoke?" },
+      { requiresRecruitedUnit: "izzy", speaker: "Izzy", portrait: "izzyPortrait", text: "Good. Brake earlier." },
+      { requiresRecruitedUnit: "grimmy", speaker: "Grimmy", portrait: "grimmyPortrait", text: "Does anyone smell smoke?" },
     ],
   },
   {
@@ -39,9 +41,10 @@ export const CHAPTER_FOUR_OPENING = [
       { type: "fullScreenScene", scene: "chapter4BurningFarmScene", speaker: "Narration", text: "Byron Farm burns against the night." },
       { speaker: "Leon", portrait: "leonPortrait", text: "No. No, no, no." },
       { speaker: "Edwin", portrait: "edwinPortrait", text: "Everyone out. Now." },
-      { speaker: "Kane", portrait: "kanePortrait", text: "Training yard's gone." },
-      { speaker: "Heath", portrait: "heathPortrait", text: "The house..." },
-      { speaker: "Izzy", portrait: "izzyPortrait", text: "Movement by the courtyard." },
+      { requiresRecruitedUnit: "harold", speaker: "Harold", portrait: "haroldPortrait", text: "Two officers by the house. Leave me a way around and I can pin one down." },
+      { requiresRecruitedUnit: "kane", speaker: "Kane", portrait: "kanePortrait", text: "Training yard's gone." },
+      { requiresRecruitedUnit: "heath", speaker: "Heath", portrait: "heathPortrait", text: "The house..." },
+      { requiresRecruitedUnit: "izzy", speaker: "Izzy", portrait: "izzyPortrait", text: "Movement by the courtyard." },
     ],
   },
   {
@@ -53,11 +56,12 @@ export const CHAPTER_FOUR_OPENING = [
       { speaker: "Elspeth", portrait: "mercenaryFemalePortrait", text: "He always did come back to ruined things. It made him feel necessary." },
       { speaker: "Edwin", portrait: "edwinPortrait", text: "Bertram. Elspeth." },
       { speaker: "Leon", portrait: "leonPortrait", text: "Friends of yours?" },
+      { requiresRecruitedUnit: "harold", speaker: "Harold", portrait: "haroldPortrait", text: "I saw Guildlite orders in the warehouse. They never said who lived here." },
       { speaker: "Bertram", portrait: "mercenaryPortrait", text: "Commanders. Instructors. The people who remember what he was before he started playing shepherd." },
       { speaker: "Elspeth", portrait: "mercenaryFemalePortrait", text: "Little Heath. Little Kane. You were smaller at the orphanage. Louder, too, when the tests began." },
-      { speaker: "Kane", portrait: "kanePortrait", text: "Say another word about that place." },
+      { requiresRecruitedUnit: "kane", speaker: "Kane", portrait: "kanePortrait", text: "Say another word about that place." },
       { speaker: "Elspeth", portrait: "mercenaryFemalePortrait", text: "There it is. Still reactive. Caleb was right to doubt the conditioning." },
-      { speaker: "Heath", portrait: "heathPortrait", text: "You trained children to break." },
+      { requiresRecruitedUnit: "heath", speaker: "Heath", portrait: "heathPortrait", text: "You trained children to break." },
       { speaker: "Bertram", portrait: "mercenaryPortrait", text: "We trained weapons. Some held an edge. Some snapped. Edwin here ran before we could find out which he was." },
       { speaker: "Edwin", portrait: "edwinPortrait", text: "I left because I knew what you were." },
       { speaker: "Bertram", portrait: "mercenaryPortrait", text: "No. You left because you were weak." },
@@ -84,7 +88,24 @@ export const CHAPTER_FOUR_POST_BATTLE_SCENE = [
     portrait: "edwinPortrait",
     text: "Then we make sure it is still home when the smoke clears.",
   },
-  { type: "savePrompt", title: "Chapter 4 Complete", text: "Save game?" },
+  {
+    type: "sceneDialogue",
+    requiresRecruitedUnit: "harold",
+    sceneName: "Byron Farm Embers",
+    scene: "chapter4BattleCourtyardScene",
+    speaker: "Harold",
+    portrait: "haroldPortrait",
+    text: "I'll go round the yard. If anyone's still out there, we'll bring them in.",
+  },
+  {
+    type: "sceneDialogue",
+    sceneName: "Byron Farm Embers",
+    scene: "chapter4BattleCourtyardScene",
+    speaker: "Edwin",
+    portrait: "edwinPortrait",
+    text: "Check the house, then the orchard. And when everyone is safe, I owe you the rest of the truth.",
+  },
+  { type: "savePrompt", title: "Chapter 4 Complete", text: "Save your progress?" },
 ];
 
 export const CHAPTER_FOUR_MAP = [
@@ -125,6 +146,11 @@ export const CHAPTER_FOUR_UNITS = [
     weapons: [{ name: "Command Saber", baseDamage: 4, range: 1, damageType: "physical", stat: "str", hitRate: 95 }],
     acted: false,
     color: 0xf87171,
+    skills: [{
+      id: "commandSweep", name: "Command Sweep", cost: 2,
+      type: "adjacentSquare", targetTeam: "enemy",
+      damageFormula: "strPlusMag", animationState: "attack",
+    }],
     boss: true,
   },
   {
@@ -153,6 +179,11 @@ export const CHAPTER_FOUR_UNITS = [
     weapons: [{ name: "Glass Sigil", baseDamage: 4, minRange: 1, maxRange: 2, damageType: "magical", stat: "mag", hitRate: 95 }],
     acted: false,
     color: 0xfb7185,
+    skills: [{
+      id: "glassBurst", name: "Glass Burst", cost: 2,
+      type: "adjacentSquare", targetTeam: "enemy",
+      damageFormula: "mag", animationState: "magic",
+    }],
     boss: true,
   },
   {

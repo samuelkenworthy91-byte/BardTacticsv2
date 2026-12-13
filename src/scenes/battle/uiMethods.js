@@ -157,7 +157,7 @@ export const uiMethods = {
       return;
     }
     if (command === "mainMenu") {
-      this.scene.start("MainMenuScene");
+      this.scene.start(import.meta.env.VITE_GAIDEN_ONLY === "true" ? "TitleScene" : "MainMenuScene");
       return;
     }
     if (command === "loadSave") {
@@ -209,7 +209,10 @@ export const uiMethods = {
       ["Save & Exit", "saveExit"],
       ["Restart Chapter", "restart"],
     ];
-    commands.forEach(([label, command], index) => {
+    const availableCommands = import.meta.env.VITE_GAIDEN_ONLY === "true"
+      ? commands.filter(([, command]) => ["endTurn", "ambush", "restart"].includes(command))
+      : commands;
+    availableCommands.forEach(([label, command], index) => {
       const button = createBannerButton(this, menuX + menuWidth / 2, menuY + 54 + index * 34, 176, 28, label, () => {
         this.runBattleContextCommand(command);
       }, "13px");

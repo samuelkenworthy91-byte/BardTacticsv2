@@ -147,7 +147,7 @@ export class BattleScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor("#0f172a");
     this.boardWidth = this.mapCols * TILE_SIZE;
     this.boardHeight = this.mapRows * TILE_SIZE;
-    this.boardX = Math.max(14, Math.floor((722 - this.boardWidth) / 2));
+    this.boardX = Math.max(this.mapCols === 10 ? 78 : 14, Math.floor((722 - this.boardWidth) / 2));
     this.boardY = 14;
     this.tileLayer = this.add.layer();
     this.escapeLayer = this.add.layer();

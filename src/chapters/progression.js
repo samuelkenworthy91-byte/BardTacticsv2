@@ -175,6 +175,7 @@ export function buildChapterFourSaveData({
   units = [],
   marniePermanentlyRecruited = false,
   completedChapterThreeGaiden = false,
+  chapterFourComplete = false,
   mysteriousEggTracking = null,
 } = {}) {
   return {
@@ -183,11 +184,13 @@ export function buildChapterFourSaveData({
     currentChapter: CHAPTER_FOUR_NUMBER,
     chapter: CHAPTER_FOUR_NUMBER,
     chapterTitle: getChapterFourTitleLabel(),
+    chapterFourComplete,
     completedChapters: [
       CHAPTER_ONE_NUMBER,
       CHAPTER_TWO_NUMBER,
       CHAPTER_THREE_NUMBER,
       ...(completedChapterThreeGaiden === true ? [CHAPTER_THREE_GAIDEN_ID] : []),
+      ...(chapterFourComplete === true ? [CHAPTER_FOUR_NUMBER] : []),
     ],
     savedAt: new Date().toISOString(),
     defeatedAllies: [...new Set(defeatedAllies || [])],

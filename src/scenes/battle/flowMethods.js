@@ -73,6 +73,7 @@ import {
   buildChapterFourSaveData,
   buildChapterThreeGaidenSaveData,
   buildChapterTwoSaveData,
+  CHAPTER_THREE_GAIDEN_ID,
   CHAPTER_THREE_NUMBER,
   CHAPTER_TWO_NUMBER,
   getLevelForChapter,
@@ -183,6 +184,11 @@ export const flowMethods = {
   },
 
   getChapterRestartSceneData() {
+    if (isChapterFour(this.currentChapterNumber)) {
+      const saveData = this.loadedSaveData?.chapterStartSave || this.getRestartableSaveData(this.loadedSaveData);
+      return { loadFromSave: true, saveData, slotNumber: this.loadedSlotNumber, playChapterFourOpening: true };
+    }
+
     if (isChapterThree(this.currentChapterNumber) || isChapterThreeGaiden(this.currentChapterNumber)) {
       const saveData = this.getRestartableSaveData(this.pendingChapterThreeTransitionData || this.loadedSaveData);
       if (saveData) {
@@ -240,6 +246,12 @@ export const flowMethods = {
     this.mysteriousEggTracking = normalizeMysteriousEggTracking(saveData.mysteriousEggTracking);
 
     if (!Array.isArray(saveData.units)) return;
+
+    if (saveData.inBattleSave === true && isChapterFour(this.currentChapterNumber) && saveData.chapterStartSave) {
+      this.units = this.cloneSceneData(saveData.units);
+      this.chapterThreeReserveUnits = this.cloneSceneData(saveData.reserveUnits || []);
+      return;
+    }
 
     const savedById = new Map(saveData.units.map((unitState) => [unitState.id, unitState]));
     const preserveMapPositions = saveData.inBattleSave === true || isChapterOne(this.currentChapterNumber);
@@ -329,6 +341,7 @@ export const flowMethods = {
       color: unit.color,
       level: unit.level || 1,
       xp: unit.xp || 0,
+      xpRate: unit.xpRate,
       hp: restoreForChapterStart ? maxHp : Math.max(0, unit.hp || 0),
       maxHp,
       str: unit.str || 0,
@@ -392,7 +405,9 @@ export const flowMethods = {
       marnieTalked: this.marnieTalked === true,
       marnieTemporarilyRecruited: this.marnieTemporarilyRecruited === true,
       marniePermanentlyRecruited: this.marniePermanentlyRecruited === true,
-      completedChapterThreeGaiden: isChapterThreeGaiden(this.currentChapterNumber),
+      completedChapterThreeGaiden: isChapterThreeGaiden(this.currentChapterNumber)
+        || this.loadedSaveData?.completedChapters?.includes(CHAPTER_THREE_GAIDEN_ID),
+      chapterFourComplete: isChapterFour(this.currentChapterNumber) && this.postBattleStarted,
       lostChapterThreeGaidenChestItems: [...(this.lostChapterThreeGaidenChestItems || new Set())],
       mysteriousEggTracking: this.mysteriousEggTracking,
       units: serializedUnits,
@@ -417,7 +432,8 @@ export const flowMethods = {
 
   buildCurrentTurnSaveData(slotNumber = null) {
     const chapterNumber = getSaveDataChapterNumber({ currentChapter: this.currentChapterNumber }, this.currentChapterNumber);
-    const chapterTitle = this.levelData?.title || this.levelData?.name || "Battle";
+    const isHomeGone = isChapterFour(chapterNumber);
+    const chapterTitle = isHomeGone ? "Chapter 4: Home Gone" : this.levelData?.title || this.levelData?.name || "Battle";
     const serializedUnits = this.units
       .filter((unit) => unit && unit.isMiloDecoy !== true)
       .map((unit) => ({
@@ -428,11 +444,26 @@ export const flowMethods = {
         unconsciousTurns: unit.unconsciousTurns || 0,
         immobilizedTurns: unit.immobilizedTurns || 0,
         trapped: unit.trapped === true,
+        ...(isHomeGone ? {
+          boss: unit.boss === true,
+          xpRate: unit.xpRate,
+          turnMoveBonus: unit.turnMoveBonus,
+          rangeBonus: unit.rangeBonus,
+          nextAttackBonus: unit.nextAttackBonus,
+          slowRebukeGuard: unit.slowRebukeGuard,
+          slowRebukeDamageTaken: unit.slowRebukeDamageTaken,
+          slowRebukeReadyDamage: unit.slowRebukeReadyDamage,
+          opportunityThreatIdsAtTurnStart: unit.opportunityThreatIdsAtTurnStart,
+        } : {}),
       }));
     this.mysteriousEggTracking = this.buildMysteriousEggTrackingForUnits(serializedUnits);
     return {
       version: 6,
       inBattleSave: true,
+      ...(isHomeGone ? {
+        chapterStartSave: this.loadedSaveData?.chapterStartSave || this.getRestartableSaveData(this.loadedSaveData),
+        reserveUnits: this.cloneSceneData(this.chapterThreeReserveUnits || []),
+      } : {}),
       slotNumber,
       currentChapter: chapterNumber,
       chapter: chapterNumber,
@@ -483,7 +514,11 @@ export const flowMethods = {
 
     if (isChapterFour(savedChapter)) {
       this.pendingChapterThreeTransitionData = saveData || this.pendingChapterThreeTransitionData;
-      this.startChapterFourOpening();
+      if (saveData.chapterFourComplete) {
+        this.showChapterFourTitleCard("Chapter 4 is complete. Continue to replay it.");
+      } else {
+        this.startChapterFourOpening();
+      }
       return;
     }
 

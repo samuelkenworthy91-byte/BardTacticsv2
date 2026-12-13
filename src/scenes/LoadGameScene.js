@@ -78,7 +78,7 @@ export class LoadGameScene extends Phaser.Scene {
         this.scene.start("LoadingScene", this.restartSceneData);
       }, "22px");
 
-      const menuButton = createBannerButton(this, 0, 52, 280, 42, "Main Menu", () => this.scene.start("MainMenuScene"), "20px");
+      const menuButton = createBannerButton(this, 0, 52, 280, 42, "Main Menu", () => this.scene.start(import.meta.env.VITE_GAIDEN_ONLY === "true" ? "TitleScene" : "MainMenuScene"), "20px");
 
       restartButton.container.setAlpha(this.restartSceneData ? 1 : 0.55);
       panel.container.add([restartButton.container, menuButton.container]);

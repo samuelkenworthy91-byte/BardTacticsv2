@@ -2,7 +2,7 @@ import { CHAPTER_ONE_MAP, CHAPTER_ONE_UNITS } from "./chapter1.js";
 import { CHAPTER_TWO_MAP, CHAPTER_TWO_UNITS } from "./chapter2.js";
 import { CHAPTER_THREE_MAP, CHAPTER_THREE_UNITS } from "./chapter3.js";
 import { CHAPTER_THREE_GAIDEN_MAP, CHAPTER_THREE_GAIDEN_OBJECTIVE, CHAPTER_THREE_GAIDEN_UNITS } from "./chapter3Gaiden.js";
-import { CHAPTER_FOUR_MAP, CHAPTER_FOUR_UNITS } from "./chapter4.js";
+import { CHAPTER_FOUR_MAP, CHAPTER_FOUR_OBJECTIVE, CHAPTER_FOUR_UNITS } from "./chapter4.js";
 
 export const LEVELS = {
   chapter1: {
@@ -34,6 +34,6 @@ export const LEVELS = {
     biome: "destroyedFarm",
     map: CHAPTER_FOUR_MAP,
     units: CHAPTER_FOUR_UNITS,
-    objective: "Push through the burning farm and confront the Guildlite commanders.",
+    objective: CHAPTER_FOUR_OBJECTIVE,
   },
 };
