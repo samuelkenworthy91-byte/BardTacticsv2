@@ -1800,6 +1800,25 @@ export const playerActionMethods = {
     this.checkEndOfPlayerPhase();
   },
 
+  canWorkFarmPump(unit) {
+    if (this.currentBiomeKey !== "destroyedFarm" || this.farmPumpUsed || !unit || unit.team !== "player" ||
+        unit.acted || unit.hp <= 0 || this.isUnitUnconscious(unit)) return false;
+    return [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) =>
+      this.getTerrainAt(unit.x + dx, unit.y + dy) === "farmPump");
+  },
+
+  workFarmPump(unit) {
+    if (!this.canWorkFarmPump(unit)) return;
+    this.farmPumpUsed = true;
+    unit.acted = true;
+    delete unit.pendingMoveOrigin;
+    this.closeActionMenu();
+    this.drawBoard();
+    this.refreshUnitSprite(unit);
+    this.clearSelection("Water floods the cattle crossing. The firebreak is open.");
+    this.checkEndOfPlayerPhase();
+  },
+
   getAdjacentFactoryTiles(unit, predicate) {
     if (!unit || !this.isFactoryBonusLevel()) return [];
     return [[1, 0], [-1, 0], [0, 1], [0, -1]]
@@ -1826,6 +1845,7 @@ export const playerActionMethods = {
   canOpenFactoryChest(unit) {
     if (!unit) return false;
     if (this.isUnitUnconscious(unit)) return false;
+    if (this.isFactoryBonusLevel() && unit.team === "player") return true;
     if (isChapterThreeGaiden(this.currentChapterNumber) && (unit.team === "enemy" || unit.team === "neutral") && unit.className === "Thief") return true;
     return (unit.skills || []).some((skill) => skill.id === "steal");
   },
@@ -1839,8 +1859,8 @@ export const playerActionMethods = {
 
   canUseStealAction(unit) {
     if (!unit || unit.team !== "player" || unit.acted || unit.hp <= 0 || this.isUnitUnconscious(unit)) return false;
-    if (!this.canOpenFactoryChest(unit)) return false;
-    return false;
+    return this.isFactoryBonusLevel() && (unit.skills || []).some((skill) => skill.id === "steal") &&
+      this.getStealableAdjacentUnits(unit).length > 0;
   },
 
   getFactoryChestItemAt(x, y) {
@@ -1916,7 +1936,7 @@ export const playerActionMethods = {
   },
 
   getBreakableFactoryTerrain(unit) {
-    return [];
+    return this.getAdjacentFactoryTiles(unit, (terrain) => this.isFactoryDestructibleTerrain(terrain));
   },
 
   openFactoryContainer(unitId, forcedTarget = null) {
@@ -1959,7 +1979,6 @@ export const playerActionMethods = {
       : `${unit.name} opened a chest and found ${item.name}.`;
     this.clearSelection(message);
     if (messageIsEnemySteal) this.showCenteredPopup?.(message);
-    if (this.checkChapterThreeBonusVictory?.()) return;
     if (messageIsEnemySteal) return;
     this.checkEndOfPlayerPhase();
   },
@@ -2659,7 +2678,7 @@ export const playerActionMethods = {
   },
 
   isFactoryDestructibleTerrain(terrain) {
-    return false;
+    return terrain === "crates";
   },
 
   isConveyorTerrain(terrain) {

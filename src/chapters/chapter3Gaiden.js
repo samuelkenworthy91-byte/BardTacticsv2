@@ -4,18 +4,18 @@ import { CHAPTER_TWO_ALLY_UNITS } from "./chapter2.js";
 
 export const CHAPTER_THREE_GAIDEN_ID = "chapter3Gaiden";
 export const CHAPTER_THREE_GAIDEN_DISPLAY_NAME = "Chapter 3: Gaiden";
-export const CHAPTER_THREE_GAIDEN_OBJECTIVE = "Take the supplies you can before it is too late.";
+export const CHAPTER_THREE_GAIDEN_OBJECTIVE = "Secure six chests before the thieves reach a bay door. Break crates for shortcuts.";
 export const CHAPTER_THREE_GAIDEN_TITLE = { chapter: "Chapter 3", subtitle: "Gaiden" };
 export const CHAPTER_THREE_GAIDEN_BOSS_ID = "harold";
 
 export const CHAPTER_THREE_GAIDEN_MAP = [
-  ["floor", "floor", "floor", "floor", "bayDoor", "floor", "floor", "floor", "floor", "floor"],
-  ["container", "spill", "catwalk", "spill", "catwalk", "floor", "spill", "catwalk", "machinery", "container"],
-  ["floor", "crates", "conveyorLeft", "conveyorLeft", "conveyorLeft", "conveyorLeft", "crates", "conveyorLeft", "floor", "floor"],
-  ["container", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "container"],
-  ["floor", "conveyorRight", "conveyorRight", "conveyorRight", "conveyorRight", "conveyorRight", "conveyorRight", "conveyorRight", "conveyorRight", "floor"],
-  ["container", "spill", "crates", "floor", "floor", "floor", "floor", "crates", "spill", "container"],
-  ["floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "crates", "floor"],
+  ["floor", "floor", "floor", "catwalk", "bayDoor", "catwalk", "floor", "floor", "floor", "machinery"],
+  ["container", "spill", "catwalk", "floor", "catwalk", "floor", "catwalk", "catwalk", "spill", "container"],
+  ["floor", "crates", "conveyorLeft", "conveyorLeft", "conveyorLeft", "conveyorLeft", "conveyorLeft", "conveyorLeft", "crates", "floor"],
+  ["container", "floor", "floor", "crates", "floor", "floor", "machinery", "floor", "floor", "container"],
+  ["conveyorRight", "conveyorRight", "conveyorRight", "conveyorRight", "conveyorRight", "conveyorRight", "conveyorRight", "conveyorRight", "conveyorRight", "floor"],
+  ["container", "spill", "crates", "floor", "catwalk", "floor", "crates", "floor", "spill", "container"],
+  ["floor", "catwalk", "catwalk", "floor", "catwalk", "catwalk", "floor", "catwalk", "crates", "floor"],
   ["floor", "floor", "floor", "floor", "floor", "bayDoor", "floor", "floor", "floor", "floor"],
 ];
 

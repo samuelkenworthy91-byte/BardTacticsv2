@@ -88,14 +88,14 @@ export const CHAPTER_FOUR_POST_BATTLE_SCENE = [
 ];
 
 export const CHAPTER_FOUR_MAP = [
-  ["brokenFence", "smokeTile", "burnedGrass", "farmhouseBurned", "farmhouseBurned", "smokeTile", "scorchedGrass", "burningFence", "collapsedFence", "burnedGrass"],
-  ["burnedGrass", "scorchedGrass", "burningGrass", "smokeTile", "farmhouseBurned", "burningGrass", "mudPath", "burnedGrass", "burningFence", "smokeTile"],
-  ["collapsedFence", "smokeTile", "mudPath", "scorchedGrass", "burningGrass", "farmRoad", "mudPath", "smokeTile", "scorchedGrass", "brokenFence"],
-  ["scorchedGrass", "mudPath", "farmRoad", "burnedGrass", "mudPath", "scorchedGrass", "farmRoad", "farmRoad", "burningGrass", "burnedGrass"],
-  ["burningGrass", "brokenFence", "scorchedGrass", "smokeTile", "farmRoad", "burnedGrass", "smokeTile", "mudPath", "collapsedFence", "scorchedGrass"],
-  ["burnedGrass", "mudPath", "scorchedGrass", "burningGrass", "farmRoad", "farmRoad", "mudPath", "scorchedGrass", "burningFence", "smokeTile"],
-  ["smokeTile", "mudPath", "farmRoad", "scorchedGrass", "burnedGrass", "scorchedGrass", "farmRoad", "mudPath", "burnedGrass", "collapsedFence"],
-  ["burnedGrass", "scorchedGrass", "farmRoad", "mudPath", "farmRoad", "mudPath", "farmRoad", "scorchedGrass", "burnedGrass", "smokeTile"],
+  ["smokeTile", "burnedGrass", "farmhouseBurned", "farmhouseBurned", "farmhouseBurned", "scorchedGrass", "scorchedGrass", "burningFence", "burningFence", "burnedGrass"],
+  ["smokeTile", "burnedGrass", "burnedGrass", "farmRoad", "farmRoad", "scorchedGrass", "scorchedGrass", "scorchedGrass", "farmRoad", "burnedGrass"],
+  ["burnedGrass", "scorchedGrass", "farmRoad", "farmRoad", "scorchedGrass", "scorchedGrass", "scorchedGrass", "farmRoad", "farmRoad", "burnedGrass"],
+  ["burnedGrass", "farmPump", "farmRoad", "burningFence", "burningFence", "burningFence", "farmRoad", "farmRoad", "burnedGrass", "burnedGrass"],
+  ["scorchedGrass", "scorchedGrass", "farmRoad", "burningGrass", "burningGrass", "burningGrass", "farmRoad", "mudPath", "smokeTile", "smokeTile"],
+  ["scorchedGrass", "scorchedGrass", "farmRoad", "farmRoad", "farmRoad", "farmRoad", "farmRoad", "scorchedGrass", "smokeTile", "smokeTile"],
+  ["mudPath", "farmRoad", "farmRoad", "scorchedGrass", "scorchedGrass", "scorchedGrass", "farmRoad", "farmRoad", "scorchedGrass", "burnedGrass"],
+  ["mudPath", "scorchedGrass", "farmRoad", "scorchedGrass", "scorchedGrass", "scorchedGrass", "farmRoad", "farmRoad", "scorchedGrass", "burnedGrass"],
 ];
 
 export const CHAPTER_FOUR_UNITS = [

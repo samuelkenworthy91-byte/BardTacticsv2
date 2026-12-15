@@ -615,6 +615,10 @@ export const narrativeMethods = {
   },
 
   showSavePrompt(line = null) {
+    if (isChapterFour(this.currentChapterNumber) && this.loadedSaveData?.completedChapters?.includes(CHAPTER_FOUR_NUMBER)) {
+      this.finishCurrentChapter();
+      return;
+    }
     this.postBattleDim.setAlpha(1);
     this.postBattleFullSceneImage.setVisible(false);
     if (this.textures.exists("byronFarmScene")) this.fitImageInBox(this.postBattleFullSceneImage, "byronFarmScene", GAME_WIDTH, GAME_HEIGHT);

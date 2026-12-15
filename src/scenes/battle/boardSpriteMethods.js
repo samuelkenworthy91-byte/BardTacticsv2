@@ -88,6 +88,8 @@ export const boardSpriteMethods = {
 
   getTerrainAt(x, y) {
     if (!this.isInBounds(x, y)) return null;
+    if (this.farmPumpUsed && this.currentBiomeKey === "destroyedFarm" && y >= 3 && y <= 4 &&
+        ["burningFence", "burningGrass"].includes(this.map[y][x])) return "mudPath";
     if (this.destroyedFactoryTerrain?.has(tileKey(x, y))) return "floor";
     return this.map[y][x];
   },
@@ -444,13 +446,22 @@ export const boardSpriteMethods = {
 
   drawBoard() {
     this.tileLayer.removeAll(true);
+    const boardArt = this.levelData.boardArt;
+    const illustrated = boardArt && this.textures.exists(boardArt);
+    if (illustrated) this.textures.get(boardArt).setFilter(Phaser.Textures.FilterMode.NEAREST);
     for (let row = 0; row < this.mapRows; row += 1) {
       for (let col = 0; col < this.mapCols; col += 1) {
         const type = this.getTerrainAt(col, row);
         const textureKey = this.getTerrainTextureKey(col, row);
         const x = this.boardX + col * TILE_SIZE;
         const y = this.boardY + row * TILE_SIZE;
-        if (textureKey && this.textures.exists(textureKey)) {
+        if (illustrated) {
+          // The final atlas row holds the cleared floor or soaked ground beneath obstacles.
+          const atlasRow = type === this.getRawTerrainAt(col, row) ? row : this.mapRows;
+          const tile = this.add.image(x, y, boardArt, atlasRow * this.mapCols + col)
+            .setOrigin(0).setDisplaySize(TILE_SIZE, TILE_SIZE);
+          this.tileLayer.add(tile);
+        } else if (textureKey && this.textures.exists(textureKey)) {
           const tileImage = this.add.image(x + TILE_SIZE / 2, y + TILE_SIZE / 2, textureKey);
           tileImage.setDisplaySize(TILE_SIZE, TILE_SIZE);
           if (type === "conveyorUp") tileImage.setAngle(90);
@@ -466,7 +477,7 @@ export const boardSpriteMethods = {
           this.tileLayer.add(label);
         }
         const border = this.add.rectangle(x + TILE_SIZE / 2, y + TILE_SIZE / 2, TILE_SIZE, TILE_SIZE, 0x000000, 0);
-        border.setStrokeStyle(1, 0x0f172a, 0.45);
+        border.setStrokeStyle(1, 0x0f172a, illustrated ? 0.20 : 0.45);
         this.tileLayer.add(border);
       }
     }
@@ -606,11 +617,33 @@ export const boardSpriteMethods = {
     sprite.hpText.setPosition(0, 16);
   },
 
+  getGuildliteFrame(unit, state, direction, deathStep = 0) {
+    const column = ["bertram", "elspeth", "guildlite_guard_1", "guildlite_guard_2"].indexOf(unit.id);
+    if (this.currentBiomeKey !== "destroyedFarm" || column < 0 || !this.textures.exists("guildliteCompany")) return null;
+    const pose = { idle: 0, move: 1, attack: 2, magic: 2, hurt: 3, death: 4 }[state] ?? 0;
+    const facing = state === "death" ? Math.min(3, deathStep) : Math.max(0, ["down", "up", "left", "right"].indexOf(direction));
+    return (pose * 4 + facing) * 4 + column;
+  },
+
+  applyGuildliteFrame(unit, state, direction, deathStep = 0) {
+    const frame = this.getGuildliteFrame(unit, state, direction, deathStep);
+    const sprite = this.unitSprites[unit.id];
+    if (frame === null || !sprite) return false;
+    this.textures.get("guildliteCompany").setFilter(Phaser.Textures.FilterMode.NEAREST);
+    sprite.image.setTexture("guildliteCompany", frame)
+      .setDisplaySize(56, 56).setOrigin(0.5, 0.5).setPosition(0, -6).setVisible(true).clearTint();
+    sprite.shadow.setVisible(state !== "death");
+    sprite.marker.setVisible(false);
+    sprite.label.setVisible(false);
+    return true;
+  },
+
   setUnitSpriteFrame(unit, state = "idle", direction = null) {
     if (!unit) return false;
     const resolvedDirection = direction || unit.facing || "down";
     unit.spriteState = state;
 
+    if (this.applyGuildliteFrame(unit, state, resolvedDirection)) return true;
     const candidateGroups = [this.getIndividualSpriteEntryCandidates(unit, state, resolvedDirection, 0)];
     if (state !== "idle") {
       candidateGroups.push(this.getIndividualSpriteEntryCandidates(unit, "idle", resolvedDirection, 0));
@@ -632,6 +665,7 @@ export const boardSpriteMethods = {
   setUnitDeathFrame(unit, frameIndex = 0) {
     if (!unit) return false;
     unit.spriteState = "death";
+    if (this.applyGuildliteFrame(unit, "death", unit.facing, frameIndex)) return true;
 
     for (const entry of this.getIndividualSpriteEntryCandidates(unit, "death", unit.facing || "down", frameIndex)) {
       if (entry?.key && this.textures.exists(entry.key)) {
@@ -1018,6 +1052,9 @@ export const boardSpriteMethods = {
     }
     if (this.getBreakableFactoryTerrain?.(unit).length > 0) {
       actions.unshift({ label: "Break", handler: () => this.breakFactoryTerrain(unit.id) });
+    }
+    if (this.canWorkFarmPump(unit)) {
+      actions.unshift({ label: "Work pump", handler: () => this.workFarmPump(unit) });
     }
     if (this.canVisitChapterThreeCottage(unit)) {
       actions.unshift({ label: "Visit", handler: () => this.visitChapterThreeCottage(unit.id) });

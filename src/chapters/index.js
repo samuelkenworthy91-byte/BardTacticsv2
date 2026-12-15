@@ -26,14 +26,16 @@ export const LEVELS = {
   },
   chapter3Gaiden: {
     biome: "factory",
+    boardArt: "chapter3Gaiden",
     map: CHAPTER_THREE_GAIDEN_MAP,
     units: CHAPTER_THREE_GAIDEN_UNITS,
     objective: CHAPTER_THREE_GAIDEN_OBJECTIVE,
   },
   chapter4: {
     biome: "destroyedFarm",
+    boardArt: "chapter4",
     map: CHAPTER_FOUR_MAP,
     units: CHAPTER_FOUR_UNITS,
-    objective: "Push through the burning farm and confront the Guildlite commanders.",
+    objective: "Defeat Bertram and Elspeth. Use the west pump to open the firebreak.",
   },
 };

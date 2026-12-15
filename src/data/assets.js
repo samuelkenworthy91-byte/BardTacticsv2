@@ -518,6 +518,13 @@ export function queueChapterAssets(scene, levelData = LEVELS.chapter1) {
   queueImage(scene, BROTHERS_BLIGH_CUTIN_KEY, BROTHERS_BLIGH_CUTIN_PATH);
   queueImage(scene, BROTHERS_BLIGH_HIT_EFFECT_KEY, BROTHERS_BLIGH_HIT_EFFECT_PATH);
   queueImage(scene, PHOENIX_RECKONING_HIT_EFFECT_KEY, PHOENIX_RECKONING_HIT_EFFECT_PATH);
+  const boardKey = levelData?.boardArt;
+  if (boardKey && !scene.textures.exists(boardKey)) {
+    scene.load.spritesheet(boardKey, `/tiles/chapter_boards/${boardKey}.png`, { frameWidth: 32, frameHeight: 32 });
+  }
+  if (levelData?.biome === "destroyedFarm" && !scene.textures.exists("guildliteCompany")) {
+    scene.load.spritesheet("guildliteCompany", "/sprites/guildlite/field-company.png", { frameWidth: 32, frameHeight: 32 });
+  }
   queueBiomeTileAssets(scene, levelData?.biome);
   queueIndividualDirectionalSpriteAssets(scene);
   queueAudio(scene, SMACK_SFX_KEY, SMACK_SFX_PATH);

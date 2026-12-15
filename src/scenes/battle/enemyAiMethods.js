@@ -961,6 +961,9 @@ export const enemyAiMethods = {
     if (!isChapterThreeGaiden(this.currentChapterNumber) || !itemId) return null;
     if (this.lostChapterThreeGaidenChestItems?.has(itemId)) return "lost/escaped";
 
+    const chest = CHAPTER_THREE_GAIDEN_CHESTS.find((entry) => entry.itemId === itemId);
+    if (chest && !this.openedFactoryContainers?.has(tileKey(chest.x, chest.y))) return "in chest";
+
     const holder = this.units.find((unit) => (
       unit &&
       unit.hp > 0 &&
@@ -969,8 +972,6 @@ export const enemyAiMethods = {
     if (holder?.team === "player") return "held by player/allied unit";
     if ((holder?.team === "enemy" || holder?.team === "neutral") && holder.className === "Thief") return "held by enemy thief";
 
-    const chest = CHAPTER_THREE_GAIDEN_CHESTS.find((entry) => entry.itemId === itemId);
-    if (chest && !this.openedFactoryContainers?.has(tileKey(chest.x, chest.y))) return "in chest";
     return "lost/escaped";
   },
 

@@ -90,6 +90,7 @@ export class BattleScene extends Phaser.Scene {
     this.destroyedFactoryTerrain = new Set();
     this.ignitedFactorySpills = new Set();
     this.factoryTerrainHp = {};
+    this.farmPumpUsed = false;
     this.chapterThreeBonusThorns = [];
     this.lostChapterThreeGaidenChestItems = new Set();
     this.mysteriousEggTracking = { carrierId: null, chaptersWithCarrier: 0, hatchReady: false };

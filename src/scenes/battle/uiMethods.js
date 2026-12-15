@@ -544,6 +544,14 @@ export const uiMethods = {
   setBattleSceneSprite(image, unit, state = "idle", direction = "down", maxHeight = 178, maxWidth = 240) {
     if (!image || !unit) return false;
 
+    const companyFrame = this.getGuildliteFrame(unit, state, direction);
+    if (companyFrame !== null) {
+      this.textures.get("guildliteCompany").setFilter(Phaser.Textures.FilterMode.NEAREST);
+      const scale = Math.max(1, Math.floor(Math.min(maxHeight, maxWidth) / 32));
+      image.setTexture("guildliteCompany", companyFrame).setScale(scale).setOrigin(0.5, 1)
+        .clearTint().setAlpha(1).setVisible(true);
+      return true;
+    }
     const textureKey = this.getBattleSpriteTextureKey(unit, state, direction);
     if (!textureKey) {
       image.setVisible(false);

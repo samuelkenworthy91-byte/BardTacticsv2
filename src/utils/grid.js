@@ -63,6 +63,7 @@ export function tileLabel(type) {
   if (type === "scorchedGrass") return "SG";
   if (type === "burningGrass") return "FI";
   if (type === "smokeTile") return "SM";
+  if (type === "farmPump") return "WP";
   if (type === "farmRoad") return "R";
   if (type === "mudPath") return "M";
   if (type === "farmhouseBurned") return "FH";
